@@ -9,6 +9,7 @@ authors = [{ name = "Oliver Burke" }]
 requires-python = ">=3.12"
 dependencies = [
     "loguru>=0.8.0",
+    "platformdirs>=4.16.0",
     "pygame>=2.6.1",
 ]
 

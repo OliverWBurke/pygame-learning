@@ -8,15 +8,16 @@ from loguru import logger
 
 # Speeds are in pixels per second
 START_SPEED = 280
-SPEED_UP = 56  # added every 3 points
+SPEED_UP = 56
+HITS_PER_SPEED_UP = 3
 
 # Angles are in degrees, where 0 is flat
 MAX_BOUNCE_ANGLE = 50  # from the very edge of the paddle
 MIN_SERVE_ANGLE = 20
 MAX_SERVE_ANGLE = 45
 
-# Hits at least this far from the middle of the paddle get the edge shot sound,
-# where 1 is the very edge
+# Hits at least this far from the middle of the paddle count as edge shots, where
+# 1 is the very edge
 EDGE_SHOT = 0.6
 
 # How long the glow from an edge shot takes to fade
@@ -142,14 +143,15 @@ class Ball:
                 < paddle_bottom + self.radius
             ):
                 logger.info("Hit - Add Score")
-                self.game_setup.add_score()
-                if self.game_setup.score % 3 == 0:
-                    self.speed += SPEED_UP
                 offset = self.get_hit_offset(paddle_top, paddle_bottom)
+                edge_shot = abs(offset) >= EDGE_SHOT
+                self.game_setup.add_hit(edge_shot)
+                if self.game_setup.hits % HITS_PER_SPEED_UP == 0:
+                    self.speed += SPEED_UP
                 self.launch(offset * MAX_BOUNCE_ANGLE)
                 self.glow = paddle.glow = abs(offset)
                 self.game_setup.sounds.play_paddle(
-                    self.game_setup.score // 3, edge_shot=abs(offset) >= EDGE_SHOT
+                    self.game_setup.hits // HITS_PER_SPEED_UP, edge_shot
                 )
             else:
                 logger.info("Missed - Game Over")

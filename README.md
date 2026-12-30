@@ -24,11 +24,14 @@ Add `--debug_mode` (or `-db`) for more detailed logs.
 - Aim with the paddle: the middle sends the ball back flat, and the edges send it
   off at an angle. The closer to the edge, the more the paddle and ball glow amber.
 - Each time you return the ball you score a point.
-- The ball speeds up every 3 points.
+- Edge shots, hit with roughly the outer 40% of the paddle, are worth more. Hit them
+  in a row to score 2, 3, 4 and then 5 points each. A normal hit ends the streak.
+- The ball speeds up every 3 hits.
 - Miss it and the game is over. Press any key except `M` to play again.
 - Press `M` to turn the sound off or on.
 
-Your top score is kept until you close the window.
+Your top score is saved in your user data folder, such as
+`~/.local/share/pygame-learning/` on Linux. Delete `top_score.txt` there to reset it.
 
 ## Project layout
 
@@ -38,7 +41,8 @@ src/pygame_learning/
 ├── game.py       game state, scoring and screen drawing
 ├── ball.py       ball movement and collisions
 ├── paddle.py     the mouse-controlled paddle
-└── sounds.py     sound effects, generated in code
+├── sounds.py     sound effects, generated in code
+└── top_score.py  saving and loading the top score
 examples/
 └── text_generation.py   early experiment with drawing text
 ```
