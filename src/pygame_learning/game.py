@@ -31,15 +31,19 @@ class Game:
         return pygame.display.set_mode((self.SCREEN_WIDTH, self.SCREEN_HEIGHT))
 
     def add_score(self):
-        self.display_score(hide=True)
         self.score += 1
         self.display_score()
 
-    def display_score(self, hide=False):
-        text_colour = self.bg_colour if hide else self.colour
+    def display_score(self):
+        # Clear the old score first, leaving the top score on the right alone
+        score_area = pygame.Rect(
+            0, self.GAME_HEIGHT, self.SCREEN_WIDTH // 2, self.SCORE_HEIGHT
+        )
+        pygame.draw.rect(self.screen, self.bg_colour, score_area)
+
         font = pygame.font.SysFont(None, 24)
 
-        text = font.render(f"Score: {self.score}", True, text_colour)
+        text = font.render(f"Score: {self.score}", True, self.colour)
         font_height = text.get_height()
 
         self.screen.blit(

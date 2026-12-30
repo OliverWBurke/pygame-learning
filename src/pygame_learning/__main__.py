@@ -44,7 +44,7 @@ def main():
                     sys.exit()
             sleep(0.05)
             game_setup.update()
-            logging.info(f"Score is {game_setup.score}")
+            logging.debug(f"Score is {game_setup.score}")
 
         if game_setup.status == "game over":
             events = pygame.event.get()
@@ -57,6 +57,7 @@ def main():
                     game_setup = Game(
                         top_score=max(game_setup.score, game_setup.top_score)
                     )
+            sleep(0.05)
 
 
 if __name__ == "__main__":
