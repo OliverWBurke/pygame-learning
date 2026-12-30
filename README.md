@@ -26,8 +26,10 @@ Add `--debug_mode` (or `-db`) for more detailed logs.
 - Each time you return the ball you score a point.
 - Edge shots, hit with roughly the outer 40% of the paddle, are worth more. Hit them
   in a row to score 2, 3, 4 and then 5 points each. A normal hit ends the streak.
-- The ball speeds up every 3 hits.
-- Miss it and the game is over. Press any key except `M` to play again.
+- Each ball speeds up every 3 hits.
+- After 10 hits a second ball joins from the left. Miss one and you play on with the
+  other, and a new one joins after 10 more hits.
+- Miss your last ball and the game is over. Press any key except `M` to play again.
 - Press `M` to turn the sound off or on.
 
 Your top score is saved in your user data folder, such as

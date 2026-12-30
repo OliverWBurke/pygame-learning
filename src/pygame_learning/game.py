@@ -1,5 +1,6 @@
 """Game state, scoring and screen drawing."""
 
+import random
 from typing import Literal
 
 import pygame
@@ -11,6 +12,10 @@ from pygame_learning.top_score import save_top_score
 
 # Edge shots in a row earn 2, 3, 4 and then 5 points
 MAX_STREAK_BONUS = 4
+
+# Another ball joins after this many hits, until there are MAX_BALLS in play
+MAX_BALLS = 2
+HITS_PER_NEW_BALL = 10
 
 
 class Game:
@@ -27,7 +32,7 @@ class Game:
         self.edge_shot_colour = pygame.Color(255, 160, 0)
         self.status: Literal["playing", "game over"] = "playing"
         self.score = 0
-        self.hits = 0
+        self.hits_towards_new_ball = 0
         self.streak = 0  # edge shots in a row
         self.top_score = top_score
         self.screen = self.get_screen()
@@ -41,10 +46,42 @@ class Game:
         return pygame.display.set_mode((self.SCREEN_WIDTH, self.SCREEN_HEIGHT))
 
     def add_hit(self, edge_shot: bool) -> None:
-        self.hits += 1
         self.streak = self.streak + 1 if edge_shot else 0
         self.score += self.get_hit_points()
         self.display_score()
+
+        if self.count_balls_in_play() < MAX_BALLS:
+            self.hits_towards_new_ball += 1
+            if self.hits_towards_new_ball == HITS_PER_NEW_BALL:
+                self.hits_towards_new_ball = 0
+                self.add_ball()
+
+    def add_ball(self) -> None:
+        """Bring in another ball from the left, so there's time to see it coming."""
+        radius = 10
+        edge = self.BORDER_WIDTH + radius
+        self.balls.append(
+            Ball(
+                self,
+                x_position=edge,
+                y_position=random.uniform(edge, self.GAME_HEIGHT - edge),
+                radius=radius,
+                heading_right=True,
+            )
+        )
+
+    def lose_ball(self) -> None:
+        """Carry on if there are other balls in play, otherwise end the game."""
+        if self.count_balls_in_play() == 0:
+            self.game_over()
+            return
+        self.sounds.play_lost_ball()
+        self.hits_towards_new_ball = 0
+        self.streak = 0
+        self.display_score()
+
+    def count_balls_in_play(self) -> int:
+        return sum(not ball.missed for ball in self.balls)
 
     def get_hit_points(self) -> int:
         return 1 + min(self.streak, MAX_STREAK_BONUS)
@@ -127,10 +164,24 @@ class Game:
             pygame.draw.rect(self.screen, self.colour, pygame.Rect(border))
 
     def update(self, dt: float) -> None:
+        # Erase everything before drawing anything, so balls that cross don't
+        # rub parts of each other out
         for ball in self.balls:
-            ball.update(dt)
-            self.paddle.update(dt)
+            ball.hide()
+        self.paddle.hide()
+
+        for ball in self.balls:
+            ball.move(dt)
+        self.paddle.move(dt)
+
+        # A copy, because a hit can add a ball
+        for ball in list(self.balls):
             ball.check_paddle(self.paddle)
+        self.balls = [ball for ball in self.balls if not ball.is_off_screen()]
+
+        for ball in self.balls:
+            ball.show()
+        self.paddle.show()
 
     def game_over(self) -> None:
         self.status = "game over"

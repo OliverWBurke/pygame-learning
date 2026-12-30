@@ -12,6 +12,7 @@ VOLUME = 0.25
 # Pitches are in hertz
 WALL_PITCH = 220
 PADDLE_PITCH = 440
+LOST_BALL_PITCHES = (165, 110)
 GAME_OVER_PITCHES = (330, 110)
 
 # The paddle sound goes up a semitone each time the ball speeds up, to an octave
@@ -51,6 +52,7 @@ class Sounds:
             self.edge_shot = [
                 make_tone(pitch, pitch, 0.09, sharp=True) for pitch in pitches
             ]
+            self.lost_ball = make_tone(*LOST_BALL_PITCHES, 0.2)
             self.game_over = make_tone(*GAME_OVER_PITCHES, 0.5)
 
     def open_mixer(self) -> bool:
@@ -77,6 +79,10 @@ class Sounds:
         if self.available and not self.muted:
             tones = self.edge_shot if edge_shot else self.paddle
             tones[min(speed_ups, MAX_PADDLE_STEPS)].play()
+
+    def play_lost_ball(self) -> None:
+        if self.available and not self.muted:
+            self.lost_ball.play()
 
     def play_game_over(self) -> None:
         if self.available and not self.muted:

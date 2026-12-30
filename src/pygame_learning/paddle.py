@@ -38,12 +38,10 @@ class Paddle:
         colour = self.colour.lerp(self.game_setup.edge_shot_colour, self.glow)
         pygame.draw.rect(self.screen, colour, rect)
 
-    def update(self, dt: float) -> None:
-        self.hide()
+    def move(self, dt: float) -> None:
         self.glow = max(0, self.glow - dt / GLOW_SECONDS)
         self.y_position = pygame.mouse.get_pos()[1]
         if self.y_position < self.width:
             self.y_position = self.width
         if self.y_position > self.game_setup.GAME_HEIGHT - self.height - self.width:
             self.y_position = self.game_setup.GAME_HEIGHT - self.height - self.width
-        self.show()
