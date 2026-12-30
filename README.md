@@ -61,6 +61,13 @@ uv run ruff format        # format
 uv run ty check           # check types
 ```
 
+To run these checks every time you commit, turn on the
+[pre-commit](https://pre-commit.com/) hooks once after cloning:
+
+```sh
+uv run pre-commit install
+```
+
 ## License
 
 Released into the public domain under the [Unlicense](LICENSE.md).

@@ -1,0 +1,29 @@
+# These run the versions locked in uv.lock, so there's nothing to update here
+repos:
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: uv lock (lockfile up to date)
+        entry: uv lock
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
+      - id: ruff-check
+        name: ruff check (lint)
+        entry: uv run ruff check --fix
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ty
+        name: ty (types)
+        entry: uv run ty check
+        language: system
+        # Any Python change can break types elsewhere, so check everything
+        types_or: [python, pyi]
+        pass_filenames: false
