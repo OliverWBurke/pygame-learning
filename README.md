@@ -21,6 +21,8 @@ Add `--debug_mode` (or `-db`) for more detailed logs.
 ## How to play
 
 - Move the mouse up and down to control the paddle.
+- Aim with the paddle: the middle sends the ball back flat, and the edges send it
+  off at an angle.
 - Each time you return the ball you score a point.
 - The ball speeds up every 3 points.
 - Miss it and the game is over. Press any key to play again.
