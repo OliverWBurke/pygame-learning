@@ -53,7 +53,6 @@ class Game:
                 self.GAME_HEIGHT + (self.SCORE_HEIGHT - font_height) / 2,
             ),
         )
-        pygame.display.update()
 
     def display_top_score(self):
         font = pygame.font.SysFont(None, 24)
@@ -68,7 +67,6 @@ class Game:
                 self.GAME_HEIGHT + (self.SCORE_HEIGHT - font_height) / 2,
             ),
         )
-        pygame.display.update()
 
     def draw_borders(self):
         borders = [
@@ -82,11 +80,10 @@ class Game:
 
         for border in borders:
             pygame.draw.rect(self.screen, self.colour, pygame.Rect(border))
-        pygame.display.flip()
 
-    def update(self):
+    def update(self, dt):
         for ball in self.balls:
-            ball.update()
+            ball.update(dt)
             self.paddle.update()
             ball.check_paddle(self.paddle)
 
@@ -119,4 +116,3 @@ class Game:
             game_over_rect,
             self.BORDER_WIDTH,
         )
-        pygame.display.update()

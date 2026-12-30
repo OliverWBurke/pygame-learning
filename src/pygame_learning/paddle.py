@@ -23,12 +23,10 @@ class Paddle:
     def hide(self):
         rect = pygame.Rect(self.x_position, self.y_position, self.width, self.height)
         pygame.draw.rect(self.screen, self.bg_colour, rect)
-        pygame.display.flip()
 
     def show(self):
         rect = pygame.Rect(self.x_position, self.y_position, self.width, self.height)
         pygame.draw.rect(self.screen, self.colour, rect)
-        pygame.display.flip()
 
     def update(self):
         self.hide()

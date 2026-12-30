@@ -2,12 +2,15 @@
 
 import argparse
 import sys
-from time import sleep
 
 import pygame
 from loguru import logger
 
 from pygame_learning.game import Game
+
+FPS = 60
+# Longest step to simulate, so a stutter can't make the ball jump across the screen
+MAX_FRAME_SECONDS = 0.05
 
 
 def parse_args():
@@ -33,7 +36,11 @@ def main():
 
     game_setup = Game()
 
+    clock = pygame.time.Clock()
+
     while True:
+        dt = min(clock.tick(FPS) / 1000, MAX_FRAME_SECONDS)
+
         if game_setup.status == "playing":
             events = pygame.event.get()
             for e in events:
@@ -41,8 +48,7 @@ def main():
                     pygame.display.quit()
                     pygame.quit()
                     sys.exit()
-            sleep(0.05)
-            game_setup.update()
+            game_setup.update(dt)
             logger.debug(f"Score is {game_setup.score}")
 
         if game_setup.status == "game over":
@@ -56,7 +62,8 @@ def main():
                     game_setup = Game(
                         top_score=max(game_setup.score, game_setup.top_score)
                     )
-            sleep(0.05)
+
+        pygame.display.flip()
 
 
 if __name__ == "__main__":
