@@ -1,9 +1,12 @@
 """Game state, scoring and screen drawing."""
 
+from typing import Literal
+
 import pygame
 
 from pygame_learning.ball import Ball
 from pygame_learning.paddle import Paddle
+from pygame_learning.sounds import Sounds
 from pygame_learning.top_score import save_top_score
 
 # Edge shots in a row earn 2, 3, 4 and then 5 points
@@ -17,12 +20,12 @@ class Game:
     GAME_HEIGHT = 475
     BORDER_WIDTH = 10
 
-    def __init__(self, sounds, top_score=0):
+    def __init__(self, sounds: Sounds, top_score: int = 0) -> None:
         self.sounds = sounds
         self.colour = pygame.Color("White")
         self.bg_colour = pygame.Color("Black")
         self.edge_shot_colour = pygame.Color(255, 160, 0)
-        self.status = "playing"
+        self.status: Literal["playing", "game over"] = "playing"
         self.score = 0
         self.hits = 0
         self.streak = 0  # edge shots in a row
@@ -32,22 +35,21 @@ class Game:
         self.display_top_score()
         self.draw_borders()
         self.paddle = Paddle(self)
-        self.balls = []
-        self.balls.append(Ball(self))
+        self.balls: list[Ball] = [Ball(self)]
 
-    def get_screen(self):
+    def get_screen(self) -> pygame.Surface:
         return pygame.display.set_mode((self.SCREEN_WIDTH, self.SCREEN_HEIGHT))
 
-    def add_hit(self, edge_shot):
+    def add_hit(self, edge_shot: bool) -> None:
         self.hits += 1
         self.streak = self.streak + 1 if edge_shot else 0
         self.score += self.get_hit_points()
         self.display_score()
 
-    def get_hit_points(self):
+    def get_hit_points(self) -> int:
         return 1 + min(self.streak, MAX_STREAK_BONUS)
 
-    def record_top_score(self):
+    def record_top_score(self) -> bool:
         """Save the score if it's a new best, and say whether it was."""
         if self.score <= self.top_score:
             return False
@@ -56,7 +58,7 @@ class Game:
         self.display_top_score()
         return True
 
-    def display_score(self):
+    def display_score(self) -> None:
         # Clear the old score first, leaving the top score on the right alone
         score_area = pygame.Rect(
             0, self.GAME_HEIGHT, self.SCREEN_WIDTH // 2, self.SCORE_HEIGHT
@@ -88,7 +90,7 @@ class Game:
                 ),
             )
 
-    def display_top_score(self):
+    def display_top_score(self) -> None:
         # Clear the old top score first, leaving the score on the left alone
         top_score_area = pygame.Rect(
             self.SCREEN_WIDTH // 2,
@@ -111,7 +113,7 @@ class Game:
             ),
         )
 
-    def draw_borders(self):
+    def draw_borders(self) -> None:
         borders = [
             ((0, 0), (self.SCREEN_WIDTH, self.BORDER_WIDTH)),
             ((0, 0), (self.BORDER_WIDTH, self.GAME_HEIGHT)),
@@ -124,13 +126,13 @@ class Game:
         for border in borders:
             pygame.draw.rect(self.screen, self.colour, pygame.Rect(border))
 
-    def update(self, dt):
+    def update(self, dt: float) -> None:
         for ball in self.balls:
             ball.update(dt)
             self.paddle.update(dt)
             ball.check_paddle(self.paddle)
 
-    def game_over(self):
+    def game_over(self) -> None:
         self.status = "game over"
         self.sounds.play_game_over()
         margin = 50

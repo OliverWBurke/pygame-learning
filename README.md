@@ -51,12 +51,14 @@ Run the example with `uv run examples/text_generation.py`.
 
 ## Development
 
-[Ruff](https://docs.astral.sh/ruff/) handles linting and formatting, and is
-installed by uv with the other development dependencies.
+[Ruff](https://docs.astral.sh/ruff/) handles linting and formatting, and
+[ty](https://docs.astral.sh/ty/) checks types. uv installs both with the other
+development dependencies.
 
 ```sh
 uv run ruff check --fix   # lint, fixing what it can
 uv run ruff format        # format
+uv run ty check           # check types
 ```
 
 ## License

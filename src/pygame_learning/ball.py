@@ -2,9 +2,14 @@
 
 import math
 import random
+from typing import TYPE_CHECKING
 
 import pygame
 from loguru import logger
+
+if TYPE_CHECKING:
+    from pygame_learning.game import Game
+    from pygame_learning.paddle import Paddle
 
 # Speeds are in pixels per second
 START_SPEED = 280
@@ -27,13 +32,13 @@ GLOW_SECONDS = 2
 class Ball:
     def __init__(
         self,
-        game_setup,
-        x_position=None,
-        y_position=None,
-        random_pos=False,
-        speed=START_SPEED,
-        radius=10,
-    ):
+        game_setup: "Game",
+        x_position: float | None = None,
+        y_position: float | None = None,
+        random_pos: bool = False,
+        speed: float = START_SPEED,
+        radius: int = 10,
+    ) -> None:
         self.game_setup = game_setup
         self.screen = game_setup.screen
         self.radius = radius
@@ -42,13 +47,17 @@ class Ball:
         self.serve()
         self.colour = game_setup.colour
         self.bg_colour = game_setup.bg_colour
-        self.glow = 0  # from 0 for none to 1 for full
+        self.glow = 0.0  # from 0 for none to 1 for full
         self.border_and_ball_width = self.game_setup.BORDER_WIDTH + self.radius
         self.paddle_edge = self.game_setup.SCREEN_WIDTH - self.border_and_ball_width
         self.show()
 
-    def set_position(self, x_position, y_position, random_pos=False):
-
+    def set_position(
+        self,
+        x_position: float | None,
+        y_position: float | None,
+        random_pos: bool = False,
+    ) -> None:
         if x_position and y_position:
             self.x_position = x_position
             self.y_position = y_position
@@ -73,19 +82,19 @@ class Ball:
             )
             self.y_position = int(self.game_setup.GAME_HEIGHT / 2) + 5
 
-    def serve(self):
+    def serve(self) -> None:
         angle = random.uniform(MIN_SERVE_ANGLE, MAX_SERVE_ANGLE)
         self.launch(random.choice((-angle, angle)))
 
-    def launch(self, angle):
+    def launch(self, angle: float) -> None:
         """Send the ball left, away from the paddle. Positive angles go down."""
         self.x_velocity = -self.speed * math.cos(math.radians(angle))
         self.y_velocity = self.speed * math.sin(math.radians(angle))
 
-    def get_coordinates(self):
+    def get_coordinates(self) -> tuple[int, int]:
         return round(self.x_position), round(self.y_position)
 
-    def bounce_off_borders(self):
+    def bounce_off_borders(self) -> None:
         # Put the ball back at the edge and point it away from the wall, so it
         # can't bounce twice when one frame is shorter than the last
         near_edge = self.border_and_ball_width
@@ -106,16 +115,16 @@ class Ball:
         if bounced:
             self.game_setup.sounds.play_wall()
 
-    def show(self):
+    def show(self) -> None:
         colour = self.colour.lerp(self.game_setup.edge_shot_colour, self.glow)
         pygame.draw.circle(self.screen, colour, self.get_coordinates(), self.radius)
 
-    def hide(self):
+    def hide(self) -> None:
         pygame.draw.circle(
             self.screen, self.bg_colour, self.get_coordinates(), self.radius
         )
 
-    def update(self, dt):
+    def update(self, dt: float) -> None:
         self.hide()
         self.glow = max(0, self.glow - dt / GLOW_SECONDS)
         self.x_position = self.x_position + self.x_velocity * dt
@@ -124,13 +133,13 @@ class Ball:
         self.x_position = min(self.x_position, self.paddle_edge)
         self.show()
 
-    def get_hit_offset(self, paddle_top, paddle_bottom):
+    def get_hit_offset(self, paddle_top: float, paddle_bottom: float) -> float:
         """Where the ball hit: 0 is the middle of the paddle, -1 and 1 its edges."""
         middle = (paddle_top + paddle_bottom) / 2
         furthest_hit = (paddle_bottom - paddle_top) / 2 + self.radius
         return (self.y_position - middle) / furthest_hit
 
-    def check_paddle(self, paddle):
+    def check_paddle(self, paddle: "Paddle") -> None:
         # A ball moving away has already been hit
         if self.x_position < self.paddle_edge or self.x_velocity < 0:
             logger.debug("ball in play")

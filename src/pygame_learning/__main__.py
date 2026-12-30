@@ -15,7 +15,7 @@ FPS = 60
 MAX_FRAME_SECONDS = 0.05
 
 
-def parse_args():
+def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="pygame-learning", description="A single-player Pong game."
     )
@@ -29,7 +29,7 @@ def parse_args():
     return parsed_args
 
 
-def main():
+def main() -> None:
     args = parse_args()
     # Replace loguru's default handler, which always logs at debug level
     logger.remove()

@@ -18,12 +18,14 @@ GAME_OVER_PITCHES = (330, 110)
 MAX_PADDLE_STEPS = 12
 
 
-def make_tone(start_pitch, end_pitch, seconds, sharp=False):
+def make_tone(
+    start_pitch: float, end_pitch: float, seconds: float, sharp: bool = False
+) -> pygame.mixer.Sound:
     """A fading tone that slides from one pitch to the other."""
     count = int(SAMPLE_RATE * seconds)
     fade_in = SAMPLE_RATE * 0.002  # avoids a click at the start
     samples = array("h")
-    phase = 0
+    phase = 0.0
     for i in range(count):
         progress = i / count
         loudness = min(i / fade_in, 1) * (1 - progress) ** 2
@@ -37,7 +39,7 @@ def make_tone(start_pitch, end_pitch, seconds, sharp=False):
 
 
 class Sounds:
-    def __init__(self):
+    def __init__(self) -> None:
         self.muted = False
         self.available = self.open_mixer()
         if self.available:
@@ -51,7 +53,7 @@ class Sounds:
             ]
             self.game_over = make_tone(*GAME_OVER_PITCHES, 0.5)
 
-    def open_mixer(self):
+    def open_mixer(self) -> bool:
         # pygame.init() has already opened it in stereo, but the tones are mono
         pygame.mixer.quit()
         try:
@@ -62,20 +64,20 @@ class Sounds:
             return False
         return True
 
-    def toggle_mute(self):
+    def toggle_mute(self) -> None:
         self.muted = not self.muted
         if self.muted and self.available:
             pygame.mixer.stop()
 
-    def play_wall(self):
+    def play_wall(self) -> None:
         if self.available and not self.muted:
             self.wall.play()
 
-    def play_paddle(self, speed_ups, edge_shot):
+    def play_paddle(self, speed_ups: int, edge_shot: bool) -> None:
         if self.available and not self.muted:
             tones = self.edge_shot if edge_shot else self.paddle
             tones[min(speed_ups, MAX_PADDLE_STEPS)].play()
 
-    def play_game_over(self):
+    def play_game_over(self) -> None:
         if self.available and not self.muted:
             self.game_over.play()
