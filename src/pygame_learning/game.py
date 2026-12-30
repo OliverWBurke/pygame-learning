@@ -13,9 +13,11 @@ class Game:
     GAME_HEIGHT = 475
     BORDER_WIDTH = 10
 
-    def __init__(self, top_score=0):
+    def __init__(self, sounds, top_score=0):
+        self.sounds = sounds
         self.colour = pygame.Color("White")
         self.bg_colour = pygame.Color("Black")
+        self.edge_shot_colour = pygame.Color(255, 160, 0)
         self.status = "playing"
         self.score = 0
         self.top_score = top_score
@@ -84,11 +86,12 @@ class Game:
     def update(self, dt):
         for ball in self.balls:
             ball.update(dt)
-            self.paddle.update()
+            self.paddle.update(dt)
             ball.check_paddle(self.paddle)
 
     def game_over(self):
         self.status = "game over"
+        self.sounds.play_game_over()
         margin = 50
         font = pygame.font.SysFont(None, 24)
         text = font.render("Game Over!", True, pygame.Color("RED"))

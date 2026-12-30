@@ -22,10 +22,11 @@ Add `--debug_mode` (or `-db`) for more detailed logs.
 
 - Move the mouse up and down to control the paddle.
 - Aim with the paddle: the middle sends the ball back flat, and the edges send it
-  off at an angle.
+  off at an angle. The closer to the edge, the more the paddle and ball glow amber.
 - Each time you return the ball you score a point.
 - The ball speeds up every 3 points.
-- Miss it and the game is over. Press any key to play again.
+- Miss it and the game is over. Press any key except `M` to play again.
+- Press `M` to turn the sound off or on.
 
 Your top score is kept until you close the window.
 
@@ -36,7 +37,8 @@ src/pygame_learning/
 ├── __main__.py   command line entry point and main loop
 ├── game.py       game state, scoring and screen drawing
 ├── ball.py       ball movement and collisions
-└── paddle.py     the mouse-controlled paddle
+├── paddle.py     the mouse-controlled paddle
+└── sounds.py     sound effects, generated in code
 examples/
 └── text_generation.py   early experiment with drawing text
 ```

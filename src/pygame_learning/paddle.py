@@ -2,6 +2,9 @@
 
 import pygame
 
+# How long the glow from an edge shot takes to fade
+GLOW_SECONDS = 0.25
+
 
 class Paddle:
     def __init__(self, game_setup):
@@ -13,6 +16,7 @@ class Paddle:
         self.y_position = (self.game_setup.GAME_HEIGHT / 2) - (self.height / 2)
         self.colour = self.game_setup.colour
         self.bg_colour = self.game_setup.bg_colour
+        self.glow = 0  # from 0 for none to 1 for full
         self.show()
 
     def get_position(self):
@@ -26,10 +30,12 @@ class Paddle:
 
     def show(self):
         rect = pygame.Rect(self.x_position, self.y_position, self.width, self.height)
-        pygame.draw.rect(self.screen, self.colour, rect)
+        colour = self.colour.lerp(self.game_setup.edge_shot_colour, self.glow)
+        pygame.draw.rect(self.screen, colour, rect)
 
-    def update(self):
+    def update(self, dt):
         self.hide()
+        self.glow = max(0, self.glow - dt / GLOW_SECONDS)
         self.y_position = pygame.mouse.get_pos()[1]
         if self.y_position < self.width:
             self.y_position = self.width

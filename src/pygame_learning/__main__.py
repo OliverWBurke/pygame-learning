@@ -7,6 +7,7 @@ import pygame
 from loguru import logger
 
 from pygame_learning.game import Game
+from pygame_learning.sounds import Sounds
 
 FPS = 60
 # Longest step to simulate, so a stutter can't make the ball jump across the screen
@@ -34,34 +35,28 @@ def main():
     logger.add(sys.stderr, level="DEBUG" if args.debug_mode else "INFO")
     pygame.init()
 
-    game_setup = Game()
-
+    sounds = Sounds()
+    game_setup = Game(sounds)
     clock = pygame.time.Clock()
 
     while True:
         dt = min(clock.tick(FPS) / 1000, MAX_FRAME_SECONDS)
 
+        for e in pygame.event.get():
+            if e.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            if e.type == pygame.KEYDOWN:
+                if e.key == pygame.K_m:
+                    sounds.toggle_mute()
+                elif game_setup.status == "game over":
+                    game_setup = Game(
+                        sounds, top_score=max(game_setup.score, game_setup.top_score)
+                    )
+
         if game_setup.status == "playing":
-            events = pygame.event.get()
-            for e in events:
-                if e.type == pygame.QUIT:
-                    pygame.display.quit()
-                    pygame.quit()
-                    sys.exit()
             game_setup.update(dt)
             logger.debug(f"Score is {game_setup.score}")
-
-        if game_setup.status == "game over":
-            events = pygame.event.get()
-            for e in events:
-                if e.type == pygame.QUIT:
-                    pygame.display.quit()
-                    pygame.quit()
-                    sys.exit()
-                if e.type == pygame.KEYDOWN:
-                    game_setup = Game(
-                        top_score=max(game_setup.score, game_setup.top_score)
-                    )
 
         pygame.display.flip()
 

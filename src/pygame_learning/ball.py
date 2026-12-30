@@ -15,6 +15,13 @@ MAX_BOUNCE_ANGLE = 50  # from the very edge of the paddle
 MIN_SERVE_ANGLE = 20
 MAX_SERVE_ANGLE = 45
 
+# Hits at least this far from the middle of the paddle get the edge shot sound,
+# where 1 is the very edge
+EDGE_SHOT = 0.6
+
+# How long the glow from an edge shot takes to fade
+GLOW_SECONDS = 2
+
 
 class Ball:
     def __init__(
@@ -34,6 +41,7 @@ class Ball:
         self.serve()
         self.colour = game_setup.colour
         self.bg_colour = game_setup.bg_colour
+        self.glow = 0  # from 0 for none to 1 for full
         self.border_and_ball_width = self.game_setup.BORDER_WIDTH + self.radius
         self.paddle_edge = self.game_setup.SCREEN_WIDTH - self.border_and_ball_width
         self.show()
@@ -81,20 +89,25 @@ class Ball:
         # can't bounce twice when one frame is shorter than the last
         near_edge = self.border_and_ball_width
         bottom_edge = self.game_setup.GAME_HEIGHT - self.border_and_ball_width
-        if self.x_position <= near_edge:
+        bounced = False
+        if self.x_position <= near_edge and self.x_velocity < 0:
+            bounced = True
             self.x_position = near_edge
             self.x_velocity = abs(self.x_velocity)
-        if self.y_position <= near_edge:
+        if self.y_position <= near_edge and self.y_velocity < 0:
+            bounced = True
             self.y_position = near_edge
             self.y_velocity = abs(self.y_velocity)
-        elif self.y_position >= bottom_edge:
+        elif self.y_position >= bottom_edge and self.y_velocity > 0:
+            bounced = True
             self.y_position = bottom_edge
             self.y_velocity = -abs(self.y_velocity)
+        if bounced:
+            self.game_setup.sounds.play_wall()
 
     def show(self):
-        pygame.draw.circle(
-            self.screen, self.colour, self.get_coordinates(), self.radius
-        )
+        colour = self.colour.lerp(self.game_setup.edge_shot_colour, self.glow)
+        pygame.draw.circle(self.screen, colour, self.get_coordinates(), self.radius)
 
     def hide(self):
         pygame.draw.circle(
@@ -103,17 +116,18 @@ class Ball:
 
     def update(self, dt):
         self.hide()
+        self.glow = max(0, self.glow - dt / GLOW_SECONDS)
         self.x_position = self.x_position + self.x_velocity * dt
         self.y_position = self.y_position + self.y_velocity * dt
         self.bounce_off_borders()
         self.x_position = min(self.x_position, self.paddle_edge)
         self.show()
 
-    def get_bounce_angle(self, paddle_top, paddle_bottom):
-        """Flat from the middle of the paddle, steeper towards its edges."""
+    def get_hit_offset(self, paddle_top, paddle_bottom):
+        """Where the ball hit: 0 is the middle of the paddle, -1 and 1 its edges."""
         middle = (paddle_top + paddle_bottom) / 2
         furthest_hit = (paddle_bottom - paddle_top) / 2 + self.radius
-        return MAX_BOUNCE_ANGLE * (self.y_position - middle) / furthest_hit
+        return (self.y_position - middle) / furthest_hit
 
     def check_paddle(self, paddle):
         # A ball moving away has already been hit
@@ -131,7 +145,12 @@ class Ball:
                 self.game_setup.add_score()
                 if self.game_setup.score % 3 == 0:
                     self.speed += SPEED_UP
-                self.launch(self.get_bounce_angle(paddle_top, paddle_bottom))
+                offset = self.get_hit_offset(paddle_top, paddle_bottom)
+                self.launch(offset * MAX_BOUNCE_ANGLE)
+                self.glow = paddle.glow = abs(offset)
+                self.game_setup.sounds.play_paddle(
+                    self.game_setup.score // 3, edge_shot=abs(offset) >= EDGE_SHOT
+                )
             else:
                 logger.info("Missed - Game Over")
                 self.game_setup.game_over()
