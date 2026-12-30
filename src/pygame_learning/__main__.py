@@ -1,11 +1,11 @@
 """Command line entry point and main loop."""
 
 import argparse
-import logging
 import sys
 from time import sleep
 
 import pygame
+from loguru import logger
 
 from pygame_learning.game import Game
 
@@ -26,10 +26,9 @@ def parse_args():
 
 def main():
     args = parse_args()
-    if args.debug_mode:
-        logging.basicConfig(level=logging.DEBUG)
-    else:
-        logging.basicConfig(level=logging.INFO)
+    # Replace loguru's default handler, which always logs at debug level
+    logger.remove()
+    logger.add(sys.stderr, level="DEBUG" if args.debug_mode else "INFO")
     pygame.init()
 
     game_setup = Game()
@@ -44,7 +43,7 @@ def main():
                     sys.exit()
             sleep(0.05)
             game_setup.update()
-            logging.debug(f"Score is {game_setup.score}")
+            logger.debug(f"Score is {game_setup.score}")
 
         if game_setup.status == "game over":
             events = pygame.event.get()

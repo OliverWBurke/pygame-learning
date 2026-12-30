@@ -1,9 +1,9 @@
 """The ball: movement, wall bounces and paddle collisions."""
 
-import logging
 import random
 
 import pygame
+from loguru import logger
 
 
 class Ball:
@@ -44,7 +44,7 @@ class Ball:
                 self.game_setup.SCREEN_HEIGHT - self.game_setup.BORDER_WIDTH,
             )
         else:
-            logging.debug(
+            logger.debug(
                 "Position parameters not provided, putting ball in default position"
             )
             self.x_position = (
@@ -93,19 +93,19 @@ class Ball:
 
     def check_paddle(self, paddle):
         if self.x_position < self.screen.get_width() - self.border_and_ball_width:
-            logging.debug("ball in play")
+            logger.debug("ball in play")
         else:
-            logging.info("Ball at end")
+            logger.info("Ball at end")
             paddle_top, paddle_bottom = paddle.get_position()
             if self.y_position in range(
                 paddle_top - self.radius, paddle_bottom + self.radius
             ):
                 self.x_velocity = self.x_velocity * -1
-                logging.info("Hit - Add Score")
+                logger.info("Hit - Add Score")
                 self.game_setup.add_score()
                 if self.game_setup.score % 3 == 0:
                     self.x_velocity += 2 * int(self.x_velocity / abs(self.x_velocity))
                     self.y_velocity += 2 * int(self.y_velocity / abs(self.y_velocity))
             else:
-                logging.info("Missed - Game Over")
+                logger.info("Missed - Game Over")
                 self.game_setup.game_over()

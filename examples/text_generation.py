@@ -1,14 +1,7 @@
-import logging
 from time import sleep
 
 import pygame
-
-logging.basicConfig(
-    format="%(asctime)s %(levelname)-8s %(message)s",
-    level=logging.DEBUG,
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
-
+from loguru import logger
 
 MARGIN = 50
 BORDER = 5
@@ -17,7 +10,7 @@ SCREEN_HEIGHT = 250
 
 pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-logging.debug("screen created")
+logger.debug("screen created")
 
 
 font = pygame.font.SysFont(None, 24)
