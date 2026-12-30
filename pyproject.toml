@@ -1,0 +1,35 @@
+[project]
+name = "pygame-learning"
+version = "0.1.0"
+description = "A single-player Pong game built with pygame"
+readme = "README.md"
+license = "Unlicense"
+license-files = ["LICENSE.md"]
+authors = [{ name = "Oliver Burke" }]
+requires-python = ">=3.12"
+dependencies = [
+    "pygame>=2.6.1",
+]
+
+[project.scripts]
+pygame-learning = "pygame_learning.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.9.14,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # import sorting
+    "B",   # likely bugs
+    "UP",  # modern Python syntax
+    "SIM", # simplifications
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.8",
+]
